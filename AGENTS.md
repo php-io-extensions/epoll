@@ -9,6 +9,6 @@
 7. **Arguments are checked, never truncated.** Ints through `epoll_long_to_int()`; `$events` against `uint32`; out of range → `ValueError` naming the argument. `$maxevents` is the one exception: it reaches the kernel so the kernel's `EINVAL` is the answer. See [`.okf/api/functions.md`](.okf/api/functions.md).
 8. **Never link ext/sockets.** `Socket` is resolved by class name at call time; the dependency stays `ZEND_MOD_OPTIONAL`.
 9. **NTS and ZTS.** State lives only in module globals. Every change builds and passes Pest on Linux (the Pi via `fnk`, or CI); Mac cannot run the suite.
-10. **Tests are Pest v4 and hardware-free**: socket pairs, `/proc`, child signals. Expected values come from the constants.
+10. **Tests are Pest v5 and hardware-free**: socket pairs, `/proc`, child signals. Expected values come from the constants.
 11. **Durable facts go in `.okf`.** Update the matching concept, bump its `generated.at`, append `.okf/log.md`. The bundle documents the package, never a session.
 12. **Version**: `PHP_EPOLL_VERSION` moves only past a published tag; tags drive Packagist.

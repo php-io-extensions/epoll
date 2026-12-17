@@ -20,7 +20,7 @@
         "php": ">=8.4"
     },
     "require-dev": {
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^5.0"
     },
     "config": {
         "allow-plugins": {

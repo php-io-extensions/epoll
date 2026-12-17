@@ -48,7 +48,7 @@ php -n -d extension="$PWD/modules/epoll.so" --ri epoll
 
 # Test
 
-Pest v4, hardware-free: `stream_socket_pair`, `socket_create_pair`, `/proc/self/fdinfo` for the CLOEXEC check, `pcntl`/`posix` for the sigmask test. Expected values are the constants, never numbers, except the constants test itself.
+Pest v5, hardware-free: `stream_socket_pair`, `socket_create_pair`, `/proc/self/fdinfo` for the CLOEXEC check, `pcntl`/`posix` for the sigmask test. Expected values are the constants, never numbers, except the constants test itself.
 
 ```bash
 composer install
