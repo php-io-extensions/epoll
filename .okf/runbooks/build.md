@@ -59,7 +59,7 @@ Mac has no epoll: the suite only runs on Linux (the Pi via `fnk`, or CI).
 
 # CI
 
-`ubuntu-24.04` × PHP `8.4`, `8.5` × `nts`, `zts` with `shivammathur/setup-php`. Steps: phpize/configure/make, load check with `php -n -d extension=…`, `--ri epoll`, then `composer install` and Pest.[^ci]
+`ubuntu-24.04` × PHP `8.4`, `8.5`, `8.6` × `nts`, `zts` with `shivammathur/setup-php`. Steps: phpize/configure/make, load check with `php -n -d extension=…`, `--ri epoll`, then `composer install` and Pest.[^ci]
 
 # Installer
 

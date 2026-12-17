@@ -29,52 +29,59 @@ Most ways you will interface with epoll is in two parts -
 Start an epoll instance with `epoll_create1()`, connect to resources and hand their fds to epoll with `epoll_ctl()`.
 
 ```php
-
 // Create an epoll instance with the kernel and get back its fd.
 $epoll_fd = epoll_create1(EPOLL_CLOEXEC);
 
 $resources = [];
 $resource_tags = ['resourceA', 'resourceB', 'resourceC'];
 
-foreach ($resource_tags as $tag => $name) 
-{  
-    // Open another process on the device
-    [$process, $pipes] = $this->startNewProcess();
+foreach ($resource_tags as $tag => $name)
+{
+    // Open another process on the device. `cat` sends back whatever it is sent.
+    $process = proc_open(['cat'], [['pipe', 'r'], ['pipe', 'w']], $pipes);
+    stream_set_blocking($pipes[1], false);
+
     // Save it to your list of $resources
-    $resources[$tag] = ['name' => $name, 'process' => $process, 'stdin' => $pipes[0], 'stdout' => $pipes[1]];
-    
+    $resources[$tag] = ['name' => $name, 'process' => $process, 'stdout' => $pipes[1]];
+
+    // Watch its output, labelled with your tag
     epoll_ctl($epoll_fd, EPOLL_CTL_ADD, $pipes[1], EPOLLIN, $tag);
-    $this->writeToResource($pipes[0])
+
+    // Send it a message, then close its input so it exits when it's done
+    fwrite($pipes[0], json_encode(['id' => $tag, 'method' => 'ping']) . "\n");
+    fclose($pipes[0]);
 }
 ```
 
-Ping epoll for activity with `epoll_wait()`and do work. Use epoll to stop listening to resources with `epoll_ctl($epoll_fd, EPOLL_CTL_DEL, $resource)` before closing the connection to the resource process.
+Ping epoll for activity with `epoll_wait()` and do work. Use epoll to stop listening to a resource with `epoll_ctl($epoll_fd, EPOLL_CTL_DEL, $resource['stdout'])` before closing the connection to the resource process.
+
 ```php
-while (!empty($servers)) 
+while (!empty($resources))
 {
-    $activity = epoll_wait(edfd: $epoll_fd, maxevents:16, timeout: -1);
-    
-    foreach ($activity as ['events' => $events, 'data' => $tag]) 
+    $activity = epoll_wait(epfd: $epoll_fd, maxevents: 16, timeout: -1);
+
+    foreach ($activity as ['data' => $tag])
     {
         $resource = $resources[$tag];
-        
-        // Read the data out of the resource
-        $line = fgets($server['stdout']);
-        $valid = ($line === false || $events & EPOLLHUP);
-        
-        if ($valid) {
-            $message = json_decode($line, true);
-            echo "{$resource['name']}: ", $message['method'] ?? "reply to #{$message['id']}", "\n";
-        }
-        else
+
+        // Read every line the resource has ready
+        while (($line = fgets($resource['stdout'])) !== false)
         {
-            // There was nothing to read, so use epoll to close the connection
-            epoll_ctl($epfd, EPOLL_CTL_DEL, $server['stdout']);
+            $message = json_decode($line, true);
+            echo "{$resource['name']}: {$message['method']} #{$message['id']}\n";
+        }
+
+        if (feof($resource['stdout']))
+        {
+            // The process closed its output, so stop watching it and clean up
+            epoll_ctl($epoll_fd, EPOLL_CTL_DEL, $resource['stdout']);
+            fclose($resource['stdout']);
             proc_close($resource['process']);
             unset($resources[$tag]);
             echo "{$resource['name']}: gone\n";
         }
     }
+}
 ```
 
 ## Requirements
