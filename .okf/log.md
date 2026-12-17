@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-17
+
+* **Version**: 0.12.0 in `PHP_EPOLL_VERSION` (`php_epoll.h`); `branch-alias` `dev-main` is `0.12.x-dev`. No API or behaviour change.
+
 ## 2026-10-28
 
 * **Version**: 0.11.0 in `PHP_EPOLL_VERSION` (`php_epoll.h`); `branch-alias` `dev-main` is `0.11.x-dev`. Promoted with the Venusian 0.11 ecosystem. No API or behaviour change; Linux-only, not built on macOS.

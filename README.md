@@ -134,7 +134,7 @@ $ php --ri epoll
 epoll
 
 epoll support => enabled
-Version => 0.11.x
+Version => 0.12.x
 epoll_pwait2 => libc
 ```
 
