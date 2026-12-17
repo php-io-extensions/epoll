@@ -123,7 +123,7 @@ PHP_EXT_DIR="$("$RESOLVED_PHP_CONFIG" --extension-dir 2>/dev/null)" \
     || die "Could not determine PHP extension dir from php-config."
 [ -n "$PHP_EXT_DIR" ] || die "Could not determine PHP extension dir."
 
-CLI_SCAN_DIR="$(php --ini 2>/dev/null | awk -F': ' '/Scan for additional \.ini files in:/{print $2}' || true)"
+CLI_SCAN_DIR="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;' 2>/dev/null || true)"
 
 ok "PHP version:   ${PHP_VER_MM}"
 ok "PHP binary:    ${PHP_BIN_REAL}"
