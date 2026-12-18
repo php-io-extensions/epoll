@@ -236,15 +236,37 @@ describe('argument validation', function (): void {
     })->throws(TypeError::class, 'must be of type Socket|resource|int')
         ->with([[[]], ['3'], [new stdClass()], [null]]);
 
-    it('rejects ints outside C int range', function (): void {
-        epoll_ctl(PHP_INT_MAX, EPOLL_CTL_ADD, 0, EPOLLIN);
-    })->throws(ValueError::class, 'must be between');
+    it('checks ints against C int range', function (): void {
+        if (PHP_INT_SIZE > 4) {
+            expect(fn () => epoll_ctl(PHP_INT_MAX, EPOLL_CTL_ADD, 0, EPOLLIN))
+                ->toThrow(ValueError::class, 'must be between');
 
-    it('rejects events outside uint32', function (int $events): void {
+            return;
+        }
+
+        // A 32-bit PHP int is a C int, so the largest one reaches the kernel as a descriptor nobody opened.
+        expect(epoll_ctl(PHP_INT_MAX, EPOLL_CTL_ADD, 0, EPOLLIN))->toBe(-1)
+            ->and(epoll_errno())->toBe(SOCKET_EBADF);
+    });
+
+    it('checks events against uint32', function (): void {
         [$a, $b] = streamPair();
+        $epfd = epollFd();
 
-        epoll_ctl(epollFd(), EPOLL_CTL_ADD, $a, $events);
-    })->throws(ValueError::class, 'must be between 0 and 4294967295')->with([-1, 1 << 32]);
+        if (PHP_INT_SIZE > 4) {
+            foreach ([-1, 1 << 32] as $events) {
+                expect(fn () => epoll_ctl($epfd, EPOLL_CTL_ADD, $a, $events))
+                    ->toThrow(ValueError::class, 'must be between 0 and 4294967295');
+            }
+
+            return;
+        }
+
+        // Every 32-bit PHP int is a uint32 bit pattern, so -1 reaches the kernel as all 32 event bits,
+        // and the kernel refuses EPOLLEXCLUSIVE alongside the bits it may not be combined with.
+        expect(epoll_ctl($epfd, EPOLL_CTL_ADD, $a, -1))->toBe(-1)
+            ->and(epoll_errno())->toBe(SOCKET_EINVAL);
+    });
 
     it('rejects invalid signal numbers', function (array $sigmask): void {
         epoll_pwait(epollFd(), 1, 0, $sigmask);

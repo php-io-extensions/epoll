@@ -1,5 +1,11 @@
 # Log
 
+## 2026-12-18
+
+* **Version**: 0.12.1 in `PHP_EPOLL_VERSION` (`php_epoll.h`). No API or behaviour change.
+* **Tests**: the checks that `$epfd`, `$fd` and `$events` are in range assert what each integer width does. On 64-bit PHP a value outside the C type throws `ValueError`; on 32-bit PHP every integer fits, so the value reaches the kernel and its answer comes back. The suite passes on 32-bit ARM (`armhf`).
+* **CI**: `.github/workflows/apt.yml` asks `php-io-extensions/apt` to build and publish a pushed `v*` tag.
+
 ## 2026-12-17
 
 * **Version**: 0.12.0 in `PHP_EPOLL_VERSION` (`php_epoll.h`); `branch-alias` `dev-main` is `0.12.x-dev`. No API or behaviour change.
